@@ -18,22 +18,28 @@ function setup({scene,renderer}){
     void main(){world=vec3(position.x,surface(position.xy),position.y);
       gl_Position=projectionMatrix*viewMatrix*vec4(world,1.);}`,
     fragmentShader:field+`
+    // Analytic derivative of ring(): a planar triangle's normal would turn
+    // the specular highlights into little mirrors, even on a dense mesh.
+    vec2 slope(vec2 p,float offset){
+      float radius=length(p), a=7.8*radius-clock+offset, k=1.+.25*radius;
+      return .21*(7.8*cos(a)-.25*sin(a)/k)/k*p/max(radius,.0001);
+    }
     void main(){
-      vec3 n=normalize(cross(dFdx(world),dFdy(world)));
-      if(n.y<0.) n=-n;
+      vec2 grad=slope(world.xz+vec2(d,0.),0.) + mixB*slope(world.xz-vec2(d,0.),phase);
+      vec3 n=normalize(vec3(-grad.x,1.,-grad.y));
+      float height=surface(world.xz);
       vec3 v=normalize(cameraPosition-world), r=reflect(-v,n);
       float f=pow(1.-max(dot(v,n),0.),3.);
       vec3 col=mix(vec3(.012,.056,.083),vec3(.065,.41,.43),.5+.5*n.z);
       col+=vec3(.12,.26,.31)*f;
       col+=vec3(.94,.51,.18)*pow(max(0.,dot(r,normalize(vec3(.36,.31,-.75)))),12.);
       col+=vec3(.59,.86,.92)*pow(max(0.,dot(r,normalize(vec3(-.7,.53,.55)))),20.);
-      col+=vec3(.15,.28,.28)*smoothstep(.06,.28,world.y);
-      float contour=abs(fract(world.y*10.+.5)-.5);
-      col+=vec3(.2,.46,.45)*.37*(1.-smoothstep(0.,.075+fwidth(world.y)*6.,contour));
+      col+=vec3(.15,.28,.28)*smoothstep(.06,.28,height);
+      float contour=abs(fract(height*10.+.5)-.5);
+      col+=vec3(.2,.46,.45)*.37*(1.-smoothstep(0.,.075+fwidth(height)*6.,contour));
       col=mix(col,vec3(.023,.062,.09),smoothstep(2.4,7.,length(world.xz)));
       gl_FragColor=vec4(col,1.);}`});
-  const grid=new THREE.PlaneGeometry(19,15,420,330);
-  grid.computeVertexNormals();
+  const grid=new THREE.PlaneGeometry(19,15,760,600);
   scene.add(new THREE.Mesh(grid,material));
 }
 const track=[[0,22,-32,6.4,-2,0,0],[6,49,-14,8.7,-1.4,0,0],[14,86,0,9.6,-1.6,0,0],[18,89,0,8.9,-1.6,0,0]];
@@ -75,6 +81,24 @@ function paint({t,camera,ink:g,project,w,h}){
   const [cx,cy]=xy(0,-2.55);g.textAlign='center';g.fillStyle='#041019';g.fillRect(cx-40,cy-17,80,34);text('NODE',cx,cy+5,15,gold);
   for(const [x,label,color,alpha] of [[-D,'A',ivory,1],[D,'B','#65dbd4',b],[0,'',gold,b]]){
     const [u,v]=xy(x,0);g.globalAlpha=alpha;g.beginPath();g.arc(u,v,label?17:7,0,Math.PI*2);g.fillStyle=label?'#041019':color;g.fill();g.strokeStyle=color;g.stroke();text(label,u,v+5,15,color);
+  }
+  // Match the midpoint to an instrument close-up. The very same two signals
+  // add on the scope; cut back to see where else the cancellation occurs.
+  if(t>=9.4 && t<13.25){
+    g.globalAlpha=1;g.fillStyle='#041019';g.fillRect(0,0,1280,720);
+    g.textAlign='left';text('02    /    MIDPOINT',60,70,16,gold);
+    text('Shift one wave by half a turn.',55,165,51,ivory,'Serif');
+    text(`${Math.round(180*phase/Math.PI)}°`,1090,165,48,gold);
+    for(let j=0;j<3;j++){
+      const y=272+j*152,col=[ivory,'#65dbd4',gold][j];
+      text(['A','B','Σ'][j],61,y+9,28,col);
+      g.fillStyle='#24353d';g.fillRect(125,y,1090,1);g.beginPath();
+      for(let k=0;k<=1090;k++){
+        const u=t-(1090-k)/270, a=signal(u,0), c=signal(u,phase);
+        g.lineTo(125+k,y-216*[a,c,a+c][j]);
+      }
+      g.strokeStyle=col;g.lineWidth=4;g.stroke();
+    }
   }
 }
 const {renderAt}=cinema(THREE,document.querySelector('canvas'),document.querySelector('#ink'),{duration,setup,paint});

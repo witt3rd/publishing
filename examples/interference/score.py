@@ -28,6 +28,6 @@ with wave.open('score.wav', 'wb') as w:
     w.setparams((1, 2, 48000, 0, 'NONE', ''))
     w.writeframes(array('h', (sample(i/48000) for i in range(18*48000))).tobytes())
 normalize_loudness(Path('score.wav'), Path('mix.wav'))
-subprocess.run(['ffmpeg', '-v', 'error', '-n', '-i', 'interference.mp4', '-i', 'mix.wav',
+subprocess.run(['ffmpeg', '-v', 'error', '-n', '-i', 'interference-silent-v2.mp4', '-i', 'mix.wav',
                 '-c:v', 'copy', '-ar', '48000', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart',
-                'interference-v1.mp4'], check=True)
+                'interference-v2.mp4'], check=True)

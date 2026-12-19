@@ -7,7 +7,7 @@ from publishing.video import contact_sheet
 
 with sync_playwright() as pw:
     browser = pw.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'])
-    page = browser.new_page(viewport={'width': 1280, 'height': 720})
+    page = browser.new_page(viewport={'width': 1920, 'height': 1080})
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
     page.on('console', lambda msg: errors.append(msg.text) if msg.type == 'error' else None)
@@ -23,7 +23,7 @@ with sync_playwright() as pw:
     if '--film' in sys.argv:
         with subprocess.Popen(['ffmpeg', '-v', 'error', '-n', '-f', 'image2pipe', '-framerate', '24',
                                '-i', '-', '-c:v', 'libx264', '-crf', '16', '-pix_fmt', 'yuv420p',
-                               '-movflags', '+faststart', 'interference.mp4'], stdin=subprocess.PIPE) as enc:
+                               '-movflags', '+faststart', 'interference-silent-v2.mp4'], stdin=subprocess.PIPE) as enc:
             for i in range(18 * 24):
                 enc.stdin.write(frame(i / 24))
         if enc.returncode:
