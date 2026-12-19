@@ -413,6 +413,15 @@ def main(argv=None) -> int:
                        "did not verify; 2 usage; 3 the narrate extra is not installed. The model is fetched once.")
     narrate.add_arguments(p)
 
+    from . import player
+    p = sub.add_parser('player', help='package an offline chapter player from MP4 and narration JSON')
+    p.add_argument('movie', type=Path)
+    p.add_argument('timings', type=Path)
+    p.add_argument('-o', '--output', type=Path, required=True)
+    p.add_argument('--notes', type=Path)
+    p.add_argument('--title')
+    p.set_defaults(fn=player.run, needs_render=True)
+
     a = ap.parse_args(argv)
     if a.cmd == "setup":
         a.render = a.render or a.video or not (a.convert or a.pandoc)

@@ -392,6 +392,23 @@ turns a narration script into speech timed to a video's scenes. Install `publish
 - **Exit codes.** 0 done; 1 synthesis or the model download failed; 2 usage (no scenes, an output exists, no key for
   `--tts-model`, no model named and `SPEAK_MODEL` unset); 3 the extra or ffmpeg is missing.
 
+## Offline explainer player
+
+`publishing player final.mp4 script.json --title 'My film' --notes notes.json -o watch-v1`
+needs the render extra and ffprobe. Open `watch-v1/index.html` locally or distribute the folder
+with its `film.mp4`. Use a browser with the film's codecs. No server, CDN or GPU scene rendering
+is needed. The MP4 must already have narration mixed in, with the same timeline as `publishing narrate`'s
+word-timed JSON. Keep one narration scene per chapter; `index.html#intro` opens at scene `intro`.
+
+Chapters, searchable transcript and optional closed captions use the word timings. For a glossary
+and evidence panel, supply an optional JSON object keyed by scene id. Give terms a spoken phrase
+and optionally a one-based occurrence in that scene; missing cues fail the build. Example:
+
+```json
+{"intro":{"title":"Two routes", "statusLabel":"Illustration", "ledgerText":"The paths share endpoints.",
+          "source":"Figure 1", "terms":[{"phrase":"a path", "title":"Path", "body":"A continuous route."}]}}
+```
+
 ## Explainer template (video)
 
 A repeatable narrated explainer (a minute or two: a title, numbers on screen, stacks of blocks, before/after bars) from one
