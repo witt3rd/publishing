@@ -1,0 +1,56 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Film</title><style>
+*{box-sizing:border-box}body{margin:0;background:#090b14;color:#f5f4fc;font:16px/1.5 system-ui,sans-serif;color-scheme:dark}
+main{max-width:1680px;margin:auto;padding:3vw}header,nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{margin-bottom:2rem}h1,h2,p{margin:0}h1{font-size:clamp(22px,3vw,44px);letter-spacing:-.045em}h2{font-size:24px;line-height:1.2;margin:10px 0}
+small,time,code{font:13px/1.6 monospace;color:#69e2ef}small{letter-spacing:.12em;text-transform:uppercase}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(310px,29%);gap:2vw}video{width:100%;display:block;aspect-ratio:16/9;background:black;border-radius:12px}
+button,input{color:inherit;background:none;border:0;font:inherit;text-align:left;padding:10px;cursor:pointer;border-radius:6px}button:hover,button[aria-pressed=true]{background:#23243a;color:white}button:focus-visible{outline:2px solid cyan}
+nav{justify-content:flex-start;font-size:14px;color:#b7b8cc;margin-bottom:10px;gap:2px}aside{background:#111320;border:1px solid #25273b;padding:14px;border-radius:12px;min-width:0}
+#list{overflow:auto;max-height:clamp(340px,32vw,580px)}#list button,input{width:100%;display:block;border-bottom:1px solid #26273a}input{cursor:text;margin-bottom:8px}button time{margin-right:12px}p{color:#bbbcd2}article{padding:14px 0;border-top:1px solid #282a40;overflow-wrap:anywhere}code{display:block;margin-top:10px}section{padding:22px 0}#line{min-height:2em;color:#cccbe0}
+@media(max-width:900px){.grid{display:block}header{margin-bottom:1rem}#list{max-height:40vh}}
+</style><main><header><h1></h1><small>Film &nbsp; / &nbsp; Field notes</small></header>
+<div class="grid"><div><video controls playsinline preload="metadata" src="film.mp4"></video>
+<section><small id="counter"></small><h2></h2><p id="line"></p></section></div>
+<aside><nav aria-label="Companion"></nav><div id="list"></div></aside></div></main>
+<script>
+const {title,chapters}=/*DATA*/null;
+const $=s=>document.querySelector(s), v=$('video'), list=$('#list');
+document.title=$('h1').textContent=title;
+function add(parent,tag,text){const el=document.createElement(tag);el.textContent=text;parent.append(el);return el}
+const stamp=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+const lines=chapters.flatMap(c=>c.lines), track=v.addTextTrack('captions','Narration','en');
+track.mode='hidden';for(const [a,b,text] of lines)if(b>a)track.addCue(new VTTCue(a,b,text.replaceAll('&','&amp;').replaceAll('<','&lt;')));
+let mode='Chapters',current=-1;
+function jump(t){v.currentTime=t;sync()}
+function link(parent,t,text){const b=add(parent,'button','');add(b,'time',stamp(t));b.append(text);b.onclick=()=>jump(t);return b}
+function draw(){
+  list.replaceChildren();for(const b of $('nav').children)b.setAttribute('aria-pressed',b.textContent===mode);
+  if(mode==='Transcript'){
+    const search=add(list,'input','');search.placeholder='Search narration';search.setAttribute('aria-label',search.placeholder);
+    const rows=lines.map(([t,,text])=>link(list,t,text));
+    search.oninput=()=>rows.forEach(b=>b.style.display=b.textContent.toLowerCase().includes(search.value.toLowerCase())?'':'none');return;
+  }
+  chapters.forEach((c,i)=>{
+    if(mode==='Chapters')link(list,c.start,c.title).setAttribute('aria-pressed',i===current);
+    if(mode==='Evidence'&&(c.evidence||c.source||c.status)){
+      const a=add(list,'article','');add(a,'small',c.status);link(a,c.start,c.title);add(a,'p',c.evidence);add(a,'code',c.source);
+    }
+    if(mode==='Glossary')for(const [t,name,body] of c.terms){const a=add(list,'article','');link(a,t,name);add(a,'p',body)}
+  });
+}
+for(const name of ['Chapters','Transcript','Evidence','Glossary']){
+  if(name==='Evidence'&&!chapters.some(c=>c.evidence||c.source||c.status))continue;
+  if(name==='Glossary'&&!chapters.some(c=>c.terms.length))continue;
+  add($('nav'),'button',name).onclick=()=>{mode=name;draw()};
+}
+function sync(){
+  const t=v.currentTime, i=Math.max(0,chapters.findLastIndex(c=>c.start<=t));
+  $('#line').textContent=lines.find(([a,b])=>a<=t&&t<b)?.[2]||'';
+  if(current===i)return;
+  current=i;$('#counter').textContent=`Chapter ${i+1} / ${chapters.length}`;$('h2').textContent=chapters[i].title;
+  if(mode==='Chapters')Array.from(list.children).forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+}
+function deepLink(){const c=chapters.find(c=>'#'+encodeURIComponent(c.id)===location.hash);if(c)jump(c.start)}
+v.ontimeupdate=sync;window.onhashchange=deepLink;draw();sync();if(v.readyState)deepLink();else v.onloadedmetadata=deepLink;
+</script></html>
