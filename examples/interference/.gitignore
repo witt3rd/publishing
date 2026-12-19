@@ -1,0 +1,6 @@
+node_modules/
+out/
+*.png
+*.wav
+*.mp4
+film.html
