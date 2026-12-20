@@ -405,6 +405,21 @@ turns a narration script into speech timed to a video's scenes. Install `publish
 - **Exit codes.** 0 done; 1 synthesis or the model download failed; 2 usage (no scenes, an output exists, no key for
   `--tts-model`, no model named and `SPEAK_MODEL` unset); 3 the extra or ffmpeg is missing.
 
+## Scoring a film
+
+[Hear the late request](examples/scoring/README.md): generate a separate stereo WAV from the
+same cue sheet that drives the latency film. `publishing.score` is a Python API, not a voice
+provider. Synthesis runs offline using NumPy (already in the `narrate` extra). No change to
+the `video` install or the soundtrack of existing builds.
+
+```python
+from pathlib import Path
+from publishing.score import Note, motif, render
+
+phrase = [Note(0, 50, 2), Note(.18, 57, 1.7, db=-36, pan=.3)]
+render(Path('score.wav'), 8, phrase + motif(phrase, at=5, transpose=-5, gain_db=-2))
+```
+
 ## Explainer template (video)
 
 Start with the viewer's decision, show the evidence, then test the answer. Build a narrated cut from one

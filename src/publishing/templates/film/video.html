@@ -15,18 +15,23 @@
 <script src="_publishing/stage.js"></script>
 <script>
 const { WHITE, GOLD, INK, makeCues, mount } = window.PublishingStage;
-const runs = [
-  { id: 'A', times: [50, 50, 50, 50, 50] },
-  { id: 'B', times: [40, 40, 40, 40, 90] },
-];
-const deadline = 80;
+// Keep this literal JSON: examples/scoring/latency.py reads the same cue sheet.
+const model = {
+  "runs": [
+    {"id": "A", "times": [50, 50, 50, 50, 50]},
+    {"id": "B", "times": [40, 40, 40, 40, 90]}
+  ],
+  "deadline": 80, "msPerSecond": 40,
+  "words": [
+    {"word": "requests", "start": 3, "end": 3.5},
+    {"word": "late", "start": 7, "end": 7.4}
+  ]
+};
+const { runs, deadline, msPerSecond, words } = model;
 const mean = xs => xs.reduce((a,b) => a+b, 0) / xs.length;
 const ms = n => `${n} ms`;
 // Stand-ins for aligned words from publishing narrate. Ask before revealing.
-const { cue } = makeCues({scenes: [{id: 'comparison', start: 0, words: [
-  {word: 'requests', start: 3, end: 3.5},
-  {word: 'late', start: 7, end: 7.4},
-]}]});
+const { cue } = makeCues({scenes: [{id: 'comparison', start: 0, words}]});
 const reveal = cue('requests'), result = cue('late');
 const canvas = document.getElementById('stage');
 let lastTime = 0;
@@ -53,7 +58,7 @@ const film = mount({canvas, duration: Number(document.getElementById('root').dat
       label(ms(mean(times)), 118, top+105, 64);
       label('mean', 122, top+156, 30);
       // Time runs once on a shared scale. Stop each line when its request finishes.
-      const elapsed = (t-reveal)*40;
+      const elapsed = (t-reveal)*msPerSecond;
       times.forEach((value, j) => {
         const y = top+j*44;
         ctx.fillStyle = '#48484c';
