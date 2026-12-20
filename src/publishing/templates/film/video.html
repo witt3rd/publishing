@@ -1,89 +1,81 @@
 <!doctype html>
-<!-- Continuous-stage film composition for {name}.mp4. Build: publishing build {rel}
-     One persistent <canvas> driven by HyperFrames' seek clock via PublishingStage.mount().
-     Every visual beat is a pure function of `t` (seconds) and word-cue timestamps from
-     `publishing narrate`'s NAME.json — no slide cards, no Date, no Math.random. -->
+<!-- Silent worked example. Build: publishing build {rel}
+     Replace the model and the cue sheet together. See docs/visual-storytelling.md. -->
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <title>{name}</title>
-  <style>
-    html, body, #root {{ margin: 0; padding: 0; width: 1920px; height: 1080px; background: #000; overflow: hidden; }}
-    canvas {{ display: block; width: 1920px; height: 1080px; }}
-  </style>
+  <style>canvas { display: block; }</style>
 </head>
 <body>
 <div id="root" data-composition-id="root" data-no-timeline data-width="1920" data-height="1080"
-     data-fps="30" data-start="0" data-duration="6">
+     data-fps="30" data-start="0" data-duration="11">
   <canvas id="stage" width="1920" height="1080"></canvas>
 </div>
 <script src="_publishing/stage.js"></script>
 <script>
-const {{ WHITE, GOLD, BG_DARK, sstep, ease, lerp, makeCues, mount }} = window.PublishingStage;
-
-// Replace with the JSON emitted by `publishing narrate script.txt` (includes per-word start/end).
-const NARRATION = {{
-  duration: 6.0,
-  scenes: [
-    {{
-      id: "s01",
-      start: 0.0,
-      duration: 6.0,
-      words: [
-        {{ word: "One", start: 0.2, end: 0.5 }},
-        {{ word: "continuous", start: 0.5, end: 1.1 }},
-        {{ word: "stage.", start: 1.1, end: 1.6 }},
-        {{ word: "Every", start: 2.0, end: 2.4 }},
-        {{ word: "beat", start: 2.4, end: 2.8 }},
-        {{ word: "moves", start: 2.8, end: 3.3 }},
-        {{ word: "on", start: 3.3, end: 3.5 }},
-        {{ word: "the", start: 3.5, end: 3.7 }},
-        {{ word: "word.", start: 3.7, end: 4.3 }},
-      ],
-    }},
-  ],
-}};
-
-const {{ cue }} = makeCues(NARRATION);
-const tStage = cue("continuous stage");
-const tWord = cue("on the word");
-
-mount({{
-  canvas: document.getElementById("stage"),
-  duration: NARRATION.duration,
-  fps: 30,
-  paint({{ ctx, t }}) {{
-    ctx.fillStyle = BG_DARK;
+const { WHITE, GOLD, INK, makeCues, mount } = window.PublishingStage;
+const runs = [
+  { id: 'A', times: [50, 50, 50, 50, 50] },
+  { id: 'B', times: [40, 40, 40, 40, 90] },
+];
+const deadline = 80;
+const mean = xs => xs.reduce((a,b) => a+b, 0) / xs.length;
+const ms = n => `${n} ms`;
+// Stand-ins for aligned words from publishing narrate. Ask before revealing.
+const { cue } = makeCues({scenes: [{id: 'comparison', start: 0, words: [
+  {word: 'requests', start: 3, end: 3.5},
+  {word: 'late', start: 7, end: 7.4},
+]}]});
+const reveal = cue('requests'), result = cue('late');
+const canvas = document.getElementById('stage');
+let lastTime = 0;
+const film = mount({canvas, duration: Number(document.getElementById('root').dataset.duration), fps: 30,
+  paint({ctx, t}) {
+    lastTime = t;
+    const label = (text, x, y, size, color=WHITE, face='Sans') => {
+      ctx.font = `700 ${size}px "Publishing ${face}"`;
+      ctx.fillStyle = color;
+      ctx.fillText(text, x, y);
+    };
+    ctx.fillStyle = INK;
     ctx.fillRect(0, 0, 1920, 1080);
-
-    // One persistent object that grows and shifts focus on the spoken cues.
-    const appear = ease(sstep(tStage - 0.3, tStage + 0.6, t));
-    const focus = ease(sstep(tWord - 0.2, tWord + 0.5, t));
-
-    ctx.save();
-    ctx.translate(960, 540);
-    const radius = lerp(40, 260, appear);
-    ctx.strokeStyle = focus > 0.5 ? GOLD : WHITE;
-    ctx.lineWidth = lerp(2, 4, focus);
-    ctx.beginPath();
-    ctx.arc(0, 0, radius, 0, Math.PI * 2 * Math.max(0.01, appear));
-    ctx.stroke();
-
-    // Names and numbers only on screen; the voice carries the sentences.
-    ctx.fillStyle = WHITE;
-    ctx.font = '600 44px "Noto Sans", sans-serif';
-    ctx.textAlign = "center";
-    ctx.fillText("{kicker}", 0, -radius - 48);
-
-    if (focus > 0.05) {{
-      ctx.globalAlpha = focus;
-      ctx.fillStyle = GOLD;
-      ctx.font = '500 32px "Noto Sans Mono", monospace';
-      ctx.fillText(`t = ${{t.toFixed(2)}}s`, 0, 12);
-    }}
-    ctx.restore();
-  }},
-}});
+    label('LATENCY    /    SIMULATED REQUESTS', 120, 100, 28, GOLD, 'Mono');
+    label(t < result ? 'Did both runs meet the deadline?' : 'The mean hides a late request.',
+          115, 230, 82, WHITE, 'Serif');
+    const x = value => 443 + 12.5 * value;
+    label(`Deadline: ${ms(deadline)}`, x(deadline)-140, 336, 32, GOLD, 'Mono');
+    ctx.fillStyle = GOLD;
+    ctx.fillRect(x(deadline), 365, 3, 518);
+    runs.forEach(({id, times}, i) => {
+      const top = 394 + i*267;
+      label(`RUN ${id}`, 122, top+29, 30, GOLD, 'Mono');
+      label(ms(mean(times)), 118, top+105, 64);
+      label('mean', 122, top+156, 30);
+      // Time runs once on a shared scale. Stop each line when its request finishes.
+      const elapsed = (t-reveal)*40;
+      times.forEach((value, j) => {
+        const y = top+j*44;
+        ctx.fillStyle = '#48484c';
+        ctx.fillRect(x(0), y, 1250, 2);
+        ctx.fillStyle = WHITE;
+        ctx.fillRect(x(0), y-4, x(Math.max(0, Math.min(elapsed, value, deadline)))-x(0), 10);
+        if (Math.min(elapsed, value) > deadline) {
+          ctx.fillStyle = GOLD;
+          ctx.fillRect(x(deadline), y-4, x(Math.min(elapsed, value))-x(deadline), 10);
+        }
+        if (elapsed >= value) label(ms(value), x(value)+18, y+10, 28, value>deadline ? GOLD : WHITE, 'Mono');
+      });
+      if (t >= result) {
+        const late = times.filter(v => v > deadline).length;
+        label(`${id}: ${late} late`, 120+i*655, 1000, 54, late ? GOLD : WHITE);
+      }
+    });
+    if (t < result) label(t < reveal ? 'Predict from the means.' : 'Each line is one request.', 120, 998, 42);
+  },
+});
+// Redraw the initial frame when the staged fonts resolve, without rewinding a seek.
+if (document.fonts) document.fonts.ready.then(() => film.renderAt(lastTime));
 </script>
 </body>
 </html>

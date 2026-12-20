@@ -162,7 +162,16 @@ review council reads them from each PR's base commit and cites them; so should a
 
 Start with the [illustrated field studies](docs/field-studies/README.md): waves, a backward wheel,
 a working Scotch yoke and a moving atlas. For motivated cuts, macro replays, sampled motion and
-controlled comparisons see [Directing an explanation](docs/visual-storytelling.md).
+controlled comparisons, scoring and the muted review see [Directing an explanation](docs/visual-storytelling.md).
+
+Try the same question three ways: can two runs average 50 ms yet disagree on an 80 ms deadline?
+
+- `publishing new docs/video/latency-v1 --format film` draws each simulated request against one clock.
+- `publishing new docs/video/table-v1 --format video` holds the samples side by side for inspection.
+- The [narrated example](examples/explainer-template/latency-v1/script.md) explains why the means agree.
+
+Build either silent starter with `publishing build` followed by its folder path. The canvas film uses
+`PublishingStage` and example word cues. The slide composition below uses HTML clips.
 
 A folder `docs/<kind>/<topic>-vN/` with `video.html` builds `<topic>-vN.mp4` beside it. `video.html` is a
 [HyperFrames](https://github.com/heygen-com/hyperframes) composition: a root element with
@@ -398,13 +407,15 @@ turns a narration script into speech timed to a video's scenes. Install `publish
 
 ## Explainer template (video)
 
-A repeatable narrated explainer (a minute or two: a title, numbers on screen, stacks of blocks, before/after bars) from one
+Start with the viewer's decision, show the evidence, then test the answer. Build a narrated cut from one
 `script.md`. Copy [examples/explainer-template](examples/explainer-template) (`explain.py`, `build.sh`) beside your script.
 
 - **Script.** `# name`, optional `kicker: text`, then one `## scene-id` per scene: one `@component a | b | c` line (what
   is on screen) and the narration lines under it. Components: `@title Headline | subline`; `@number Heading | 45x | label`;
   `@stack Heading | top | *highlighted | bottom` (blocks top to bottom); `@bars Heading | unit | Before=90 | *After=2`
   (`*` highlights; widths scale to the largest); `@points Heading | one | two`.
+  `@samples Heading | ms | 80 | A=20,80 | B=10,90` compares equal-length rows of integer samples.
+  It computes each mean and counts values strictly above the limit. Keep rows short enough to read.
 - **Build.** `examples/explainer-template/build.sh SCRIPT_DIR [OUTDIR]` writes the narration script, runs `publishing narrate`
   (voice as in Narration), generates the composition with each scene's start and duration from the speech timings, builds
   the video and muxes the audio into `OUTDIR/NAME.mp4`. To commit the silent video instead, put the generated `video.html`
