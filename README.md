@@ -160,8 +160,9 @@ review council reads them from each PR's base commit and cites them; so should a
 
 ## Video
 
-For motivated cuts, macro replays, sampled motion and controlled comparisons, see
-[Directing an explanation](docs/visual-storytelling.md) and the [wheel study](examples/wheel/).
+Start with the [illustrated field studies](docs/field-studies/README.md): waves, a backward wheel,
+a working Scotch yoke and a moving atlas. For motivated cuts, macro replays, sampled motion and
+controlled comparisons see [Directing an explanation](docs/visual-storytelling.md).
 
 A folder `docs/<kind>/<topic>-vN/` with `video.html` builds `<topic>-vN.mp4` beside it. `video.html` is a
 [HyperFrames](https://github.com/heygen-com/hyperframes) composition: a root element with

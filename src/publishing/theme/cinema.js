@@ -41,8 +41,8 @@ export function cinema(THREE, canvas, overlay, {duration, setup, paint}) {
     paint({...state, t});
     renderer.render(scene, camera);
   }
-  const seek = e => renderAt(e.detail.time);
-  window.addEventListener('hf-seek', seek);
+  // Standalone renderers drive renderAt directly. In HyperFrames, stage.js
+  // owns the clock: mount({canvas:null, duration, paint:({t})=>renderAt(t)}).
   renderAt(0);
-  return {renderAt, dispose() { window.removeEventListener('hf-seek', seek); renderer.dispose(); }};
+  return {renderAt, dispose() { renderer.dispose(); }};
 }

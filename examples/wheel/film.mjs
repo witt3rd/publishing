@@ -6,7 +6,7 @@ import {
   direct,
   reframe,
   sequence,
-} from "../../src/publishing/theme/director.mjs";
+} from "../shared/director.mjs";
 
 const W = 1920,
   H = 1080,

@@ -18,7 +18,10 @@ with sync_playwright() as pw:
         if errors:
             raise RuntimeError(errors)
         page.evaluate('t => window.seekFilm(t)', t)
-        return page.screenshot(type='png')
+        image = page.screenshot(type='png')
+        if errors:
+            raise RuntimeError(errors)
+        return image
 
     if '--film' in sys.argv:
         with subprocess.Popen(['ffmpeg', '-v', 'error', '-n', '-f', 'image2pipe', '-framerate', '24',

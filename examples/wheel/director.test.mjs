@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createCanvas } from "@napi-rs/canvas";
-import { direct, reframe } from "../../src/publishing/theme/director.mjs";
+import { direct, reframe } from "../shared/director.mjs";
 import { film, model, sample, events } from "./film.mjs";
 
 test("presentation and exposure clocks diverge without moving cut boundaries", () => {

@@ -13,7 +13,7 @@ Before drawing, write down the viewer’s likely wrong prediction. What could th
 
 ## Clock and framing tools
 
-[The backward wheel](../examples/wheel/) is a working example. Import `direct`, `reframe` and `sequence` from `src/publishing/theme/director.mjs`. No Three.js or browser dependency. The director works on an existing Canvas 2D context. It does not decode footage or provide 3D depth testing.
+[The backward wheel](../examples/wheel/) is a working example. Import `direct`, `reframe` and `sequence` from `examples/shared/director.mjs`. No Three.js or browser dependency. The director works on an existing Canvas 2D context. It does not decode footage or provide 3D depth testing.
 
 ```js
 const cut = direct({ duration: 12, model: physicalStateAt, shots: [
