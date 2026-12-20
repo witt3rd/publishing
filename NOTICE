@@ -36,6 +36,11 @@ Kokoro (narration), the 82M text-to-speech model by hexgrad, Apache-2.0, and kok
   https://github.com/thewh1teagle/kokoro-onnx/releases (sha256 pinned in src/publishing/narrate.py); kokoro-onnx
   is pinned in pyproject.toml and uv.lock.
 
+Field studies (examples only):
+  Three.js — MIT, https://github.com/mrdoob/three.js
+  esbuild — MIT, https://github.com/evanw/esbuild
+  @napi-rs/canvas — MIT, https://github.com/Brooooooklyn/canvas
+
 FFmpeg (video encoding), from the host or the container's Debian package; LGPL/GPL per build.
   https://ffmpeg.org
 

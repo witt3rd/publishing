@@ -11,8 +11,12 @@ import html
 import json
 import sys
 
-COMPONENTS = ("title", "number", "stack", "bars", "points")
+COMPONENTS = ("title", "number", "stack", "bars", "points", "samples")
 CSS = """
+  .samples { font: 700 38px var(--mono); }
+  .samples th, .samples td { padding: 24px; text-align: right; }
+  .samples th { font-size: 26px; }
+  .samples strong { color: var(--accent); text-decoration: underline; }
   .num { font-size: 260px; font-weight: 800; color: var(--accent); line-height: 1; margin-top: 40px; }
   .numl { font-size: 40px; color: var(--ink2); margin-top: 18px; }
   .blocks { width: 760px; margin: 20px auto 0; } .blocks .card { padding: 26px; text-align: center; margin-top: 16px; }
@@ -66,6 +70,25 @@ def body(kind, a, kicker):
         return (f'<div class="kicker">{e(kicker)}</div><h1 class="rise" style="--at: .2s">{e(a[0])}</h1>'
                 f'<h2 class="rise" style="--at: .8s">{e(a[1] if len(a) > 1 else "")}</h2>')
     head = f'<div class="kicker">{e(kicker)}</div><h1>{e(a[0])}</h1>'
+    if kind == "samples":  # @samples Heading | unit | limit | A=50,50 | B=10,90
+        _, unit, limit, *runs = a
+        threshold = int(limit)
+        rows = []
+        for run in runs:
+            label, _, values = run.partition('=')
+            xs = [int(v) for v in values.split(',')]
+            if rows and len(xs) != count:
+                raise ValueError('@samples requires equal sample counts')
+            count = len(xs)
+            cells = ''.join(f'<td><strong>{v}</strong></td>' if v > threshold else f'<td>{v}</td>' for v in xs)
+            rows.append(f'<tr><td>{e(label)}</td>{cells}<td>{sum(xs)/count:g}</td>'
+                        f'<td>{sum(v > threshold for v in xs)}</td></tr>')
+        if not rows:
+            raise ValueError('@samples requires at least one run')
+        columns = ''.join(f'<th>{j+1}</th>' for j in range(count))
+        return (head + f'<h2>Samples in {e(unit)}. Underlined values exceed {threshold} {e(unit)}.</h2>'
+                f'<div class="body middle"><table class="samples"><thead><tr><th>Run</th>{columns}'
+                f'<th>Mean</th><th>Over limit</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div>')
     if kind == "number":  # @number Heading | 90 ms | what it measures
         return (head + f'<div class="body middle"><div class="num pop" style="--at: .5s">{e(a[1])}</div>'
                 f'<div class="numl rise" style="--at: 1.2s">{e(a[2])}</div></div>')

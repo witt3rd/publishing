@@ -30,6 +30,37 @@ def test_new_film_scaffolds_and_stages(tmp_path):
     assert (staged.parent / video.STAGE_THEME / "stage.js").is_file()
 
 
+def test_generated_film_reveals_then_holds(tmp_path):
+    folder = tmp_path / "latency-v1"
+    assert cli.main(["new", str(folder), "--format", "film"]) == 0
+    page = video.stage(folder, tmp_path / "stage")
+    # Execute the generated composition, not just its runtime. Trace the canvas
+    # labels to check the prediction survives a seek back from the answer.
+    frames = json.loads(_run_node(r'''
+const fs = require('fs'), vm = require('vm');
+const labels = [];
+const ctx = new Proxy({fillText: text => labels.push(text)}, {
+  get: (target, key) => target[key] ?? (() => {})
+});
+const sandbox = {window: {addEventListener() {}}, document: {
+  readyState: 'complete', getElementById: () => ({dataset: {duration: '11'}, getContext: () => ctx})
+}};
+const run = src => vm.runInNewContext(src, sandbox);
+run(fs.readFileSync(STAGE, 'utf8'));
+run(fs.readFileSync(PAGE, 'utf8').split('<script>')[1].split('</script>')[0]);
+console.log(JSON.stringify([1, 9, 1, 10].map(t => {
+  labels.length = 0;
+  sandbox.window.__hf.seek(t);
+  return labels.slice();
+})));
+'''.replace('STAGE', json.dumps(str(page.parent / video.STAGE_THEME / 'stage.js')))
+        .replace('PAGE', json.dumps(str(page)))))
+    question, answer, replay, hold = frames
+    assert question == replay and answer == hold
+    assert '90 ms' not in question and '90 ms' in answer
+    assert 'A: 0 late' in answer and 'B: 1 late' in answer
+
+
 def test_stage_js_cues_math_and_seek_hook():
     stage_js = Path(str(resources.files("publishing").joinpath("theme", "stage.js")))
     out = _run_node(f"""
