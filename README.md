@@ -205,6 +205,8 @@ the folder (images, CSS) are the composition's. `publishing new --format video` 
 
 ## Explainer decks
 
+For math and computer science, [lead with a visual argument](docs/presentation-direction.md#math-and-cs-see-it-understand-it-formalize-it-prove-it). Show the mechanism before the notation, then derive the result.
+
 `publishing new docs/explainer/topic-v1 --format explainer`, then `publishing build docs/explainer/topic-v1`: one source,
 `explainer.py`, gives `topic-v1.pdf` and an **editable** `topic-v1.pptx` beside the folder, in the house explainer look
 (paper, ink, one violet accent, large type, one idea per slide). Not to be confused with the narrated video template below.
