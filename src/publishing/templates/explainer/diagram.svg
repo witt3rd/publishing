@@ -1,20 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-40 0 1760 520" font-family="Noto Sans, sans-serif">
-  <defs>
-    <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b4bd6"/></marker>
-  </defs>
-  <g text-anchor="middle">
-    <rect x="60" y="190" width="420" height="140" rx="18" fill="#fff" stroke="#5b4bd6" stroke-width="3"/>
-    <text x="270" y="250" font-size="32" font-weight="800" fill="#1d2433">Input</text>
-    <text x="270" y="293" font-size="23" fill="#4a5163">what goes in</text>
-    <rect x="630" y="190" width="420" height="140" rx="18" fill="#5b4bd6"/>
-    <text x="840" y="250" font-size="32" font-weight="800" fill="#fff">Step</text>
-    <text x="840" y="293" font-size="23" fill="#e4e0ff">what happens to it</text>
-    <rect x="1200" y="190" width="420" height="140" rx="18" fill="#fff" stroke="#5b4bd6" stroke-width="3"/>
-    <text x="1410" y="250" font-size="32" font-weight="800" fill="#1d2433">Output</text>
-    <text x="1410" y="293" font-size="23" fill="#4a5163">what comes out</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="420" viewBox="0 0 1500 420">
+  <rect x="30" y="90" width="480" height="210" fill="#304760"/>
+  <rect x="510" y="90" width="720" height="210" fill="#006c62"/>
+  <rect x="1230" y="90" width="240" height="210" fill="#304760"/>
+  <g font-family="Arial, sans-serif" font-size="40" text-anchor="middle" fill="#ffffff">
+    <text x="270" y="175">Pick</text><text x="270" y="245">60 min</text>
+    <text x="870" y="175">Pack</text><text x="870" y="245">90 min</text>
+    <text x="1350" y="175">Label</text><text x="1350" y="245">30 min</text>
   </g>
-  <g fill="none" stroke="#5b4bd6" stroke-width="5">
-    <path d="M486 260 L624 260" marker-end="url(#a)"/>
-    <path d="M1056 260 L1194 260" marker-end="url(#a)"/>
+  <g font-family="Arial, sans-serif" font-size="36" fill="#304760">
+    <text x="30" y="365">9:00</text><text x="510" y="365" text-anchor="middle">10:00</text>
+    <text x="1230" y="365" text-anchor="middle">11:30</text><text x="1470" y="365" text-anchor="end">Noon</text>
   </g>
 </svg>

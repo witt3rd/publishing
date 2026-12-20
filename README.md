@@ -82,6 +82,19 @@ time and memory. `html`, `render-html`, `render-md` and `pdf-pages` use it by de
 where no flag turns it off). The container flags it needs (non-root, `ci/seccomp-chromium.json`, `--network none`) and its
 residual risks: [docs/user-content.md](docs/user-content.md). The plain build is for trusted sources.
 
+## Briefs and long-form PDFs
+
+Follow [document direction](docs/document-direction.md) for first-page framing, visual arguments and PDF review. Compare two worked starters using the same fictional checkout data:
+
+```sh
+publishing new release-v1 --format memo
+publishing build release-v1
+publishing new latency-v1 --format document
+publishing build latency-v1
+```
+
+The memo leads with a release decision. The document explains why a passing percentile can hide failures, including a counterexample and code.
+
 ## Conventions
 
 - **Formats.** `deck`: a folder with `slides.py` defining `TITLE` and `S` (page HTML at 1920×1080; the
@@ -205,6 +218,8 @@ the folder (images, CSS) are the composition's. `publishing new --format video` 
 
 ## Explainer decks
 
+For math and computer science, [lead with a visual argument](docs/presentation-direction.md#math-and-cs-see-it-understand-it-formalize-it-prove-it). Show the mechanism before the notation, then derive the result.
+
 `publishing new docs/explainer/topic-v1 --format explainer`, then `publishing build docs/explainer/topic-v1`: one source,
 `explainer.py`, gives `topic-v1.pdf` and an **editable** `topic-v1.pptx` beside the folder, in the house explainer look
 (paper, ink, one violet accent, large type, one idea per slide). Not to be confused with the narrated video template below.
@@ -217,7 +232,7 @@ x.statement("The point", "Headline", ["<b>Idea.</b> One per line"], src="Source 
 TITLE, S, NOTES, AUTHOR = x.TITLE, x.S, x.NOTES, x.AUTHOR
 ```
 
-- **Slides.** `title`, `section`, `agenda` (numbered outline cards), `statement`, `quote`, `diagram` (an SVG from the
+- **Slides.** `title`, `section`, `agenda` (numbered outline cards), `statement`, `quote`, [`comparison` for staged bar charts](docs/presentation-direction.md), `diagram` (an SVG from the
   folder, inlined; the figure box is 1760px wide, so draw it with a 1760-wide viewBox; `takeaway=(label, words)` adds the
   dark bar under it and the box then ends 250px up, so keep the drawing under about 530px tall; `callout="words"` adds a tinted one-line band between the figure and the bar, and the figure box ends 64px higher), `cards` (with a lesson
   bar), `story` (what went wrong, why it got through, the rule), `map` (a table with status chips), `heatmap` (cells shaded by value, the row's best outlined), `contrast`

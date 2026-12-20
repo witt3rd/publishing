@@ -77,7 +77,8 @@ def cmd_new(a) -> int:
         if not f.is_file():  # an installer's bytecode cache (__pycache__ beside slides.py)
             continue
         text = f.read_text().replace("{name}", folder.name).replace("{rel}", str(folder))
-        text = text.replace("{kicker}", cfg.project or "Report")
+        kicker = cfg.project or "Report"
+        text = text.replace("{kicker}", repr(kicker) if f.name.endswith(".py") else kicker)
         (folder / f.name).write_text(text)
     print(f"created {folder}/ ({a.format}); write it, then: publishing build {folder}")
     return 0

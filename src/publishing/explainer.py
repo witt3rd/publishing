@@ -109,12 +109,37 @@ class Explainer:
                 + (f'<div class="who">{esc(who)}</div>' if who else "") + f"</div>{self._foot(src)}</section>")
         return self._add(page, notes, src)
 
+    def comparison(self, kicker, rows, *, unit, src):
+        """Reveal 2–5 (label, nonnegative integer, headline, notes) rows on a fixed zero scale."""
+        rows = list(rows)
+        if not 2 <= len(rows) <= 5 or not src.strip() or not unit.strip():
+            raise ValueError('comparison needs 2–5 rows, units and a source')
+        for label, value, headline, notes in rows:
+            if type(value) is not int or value < 0 or not all(s.strip() for s in (label, headline, notes)):
+                raise ValueError('expected label, nonnegative integer, headline and notes')
+        peak = max(1, max(row[1] for row in rows))
+        marks = []
+        for i, (label, value, headline, notes) in enumerate(rows):
+            y = 30 + i * 110
+            width = round(780 * value / peak, 3)
+            marks.append(f'<text x="0" y="{y + 45}">{esc(label)}</text>'
+                         f'<rect x="380" y="{y}" width="780" height="60" fill="#e3e9ef"/>'
+                         f'<rect x="380" y="{y}" width="{width}" height="60" fill="#006c62"/>'
+                         f'<text x="1190" y="{y + 45}">{value} {esc(unit)}</text>')
+            graphic = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 570" '
+                       'width="1500" height="570" font-size="40" fill="#304760">'
+                       + ''.join(marks) + '</svg>')
+            self._graphic(kicker, headline, graphic, src=src, notes=notes)
+
     def diagram(self, kicker, title, svg, sub="", *, takeaway=None, callout=None, top=None, src="", notes=""):
         """`svg`: a file in the source folder, inlined so its text uses the vendored fonts. `takeaway`: (label, words),
         a dark bar under the diagram (the cards' lesson bar) that says what to take from it. `callout`: one line of
         words in a tinted band (44px, bold accent text) between the diagram and the takeaway bar, or the foot if none."""
         text = (self.here / svg).read_text()
-        text = text[text.index("<svg"):]
+        return self._graphic(kicker, title, text[text.index('<svg'):], sub, takeaway=takeaway,
+                             callout=callout, top=top, src=src, notes=notes)
+
+    def _graphic(self, kicker, title, text, sub='', *, takeaway=None, callout=None, top=None, src='', notes=''):
         top = top if top is not None else (300 if sub else 250)
         bar = f'<div class="lesson"><span>{esc(takeaway[0])}</span>{takeaway[1]}</div>' if takeaway else ""
         band = f'<div class="callout{" barred" if takeaway else ""}">{callout}</div>' if callout else ""

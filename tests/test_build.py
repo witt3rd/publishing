@@ -15,7 +15,7 @@ def new(repo, name, fmt):
     return folder
 
 
-@pytest.mark.parametrize("fmt,pages", [("deck", 3), ("explainer", 4), ("memo", 2), ("document", 2)])
+@pytest.mark.parametrize("fmt,pages", [("deck", 3), ("explainer", 5), ("memo", 1), ("document", 3)])
 def test_scaffold_builds_and_checks_current(repo, renderer, fmt, pages):
     folder = new(repo, f"topic-{fmt}-v1", fmt)
     cfg = load(folder)
@@ -143,7 +143,7 @@ def test_compare_puts_pages_side_by_side(repo, renderer, tmp_path):
     notes = tmp_path / "notes.md"
     notes.write_text("- First improvement.\n- Second improvement.\n")
     out = tmp_path / "cmp-v1.pdf"
-    args = ["compare", str(a) + ".pdf", str(b) + ".pdf", "-o", str(out), "--pair", "1:1", "--pair", "2:2:The second page",
+    args = ["compare", str(a) + ".pdf", str(b) + ".pdf", "-o", str(out), "--pair", "1:1", "--pair", "1:2:The second page",
             "--notes", str(notes)]
     assert main(args) == 0
     assert pdf.pages(out) == 3 and "Second improvement." in pdf.text(out) and "The second page" in pdf.text(out)
@@ -183,7 +183,7 @@ def test_a_staged_copy_builds_with_the_documents_settings(repo, tmp_path):
 def test_explainer_needs_speaker_notes(repo, renderer):
     folder = new(repo, "talk-v1", "explainer")
     src = (folder / "explainer.py").read_text()
-    (folder / "explainer.py").write_text(src.replace('notes="Say what this deck explains and who it is for, in two sentences."', 'notes=""'))
+    (folder / "explainer.py").write_text(src.replace('notes=', 'notes="" and ', 1))
     cfg = load(folder)
     with pytest.raises(BuildError, match="notes are required"):
         build(resolve(folder, cfg), cfg, renderer)
@@ -192,7 +192,7 @@ def test_explainer_needs_speaker_notes(repo, renderer):
 def test_explainer_lint_refuses_a_title_that_wraps(repo, renderer):
     folder = new(repo, "talk-v1", "explainer")
     src = (folder / "explainer.py").read_text()
-    (folder / "explainer.py").write_text(src.replace('"One sentence the audience should keep"', '"' + "word " * 30 + '"'))
+    (folder / "explainer.py").write_text(src.replace('Packing takes half the shift', 'word ' * 30))
     cfg = load(folder)
     with pytest.raises(BuildError, match="title wraps"):
         build(resolve(folder, cfg), cfg, renderer)
@@ -209,10 +209,10 @@ def test_explainer_pptx_is_editable_with_notes_and_checks_current(repo, renderer
     assert s.pptx.is_file() and s.pptx.name == "talk-v1.pptx"
     prs = Presentation(str(s.pptx))
     texts, notes = pptx.slide_texts(s.pptx)
-    assert len(prs.slides) == pdf.pages(s.pdf) == 4
-    assert all(n.strip() for n in notes) and notes[1].endswith("Source: Say where the evidence comes from")
-    assert "One sentence the audience should keep" in texts[1] and "Output" in texts[2]  # text, also in the diagram
-    assert prs.slides[1].shapes.title.text_frame.text == "One sentence the audience should keep"
+    assert len(prs.slides) == pdf.pages(s.pdf) == 5
+    assert all(n.strip() for n in notes) and 'Source: Illustrative shift' in notes[1]
+    assert 'Packing takes half the shift' in texts[1] and '90 min' in texts[1]
+    assert prs.slides[1].shapes.title.text_frame.text == 'Packing takes half the shift'
     assert all(sh.shape_type != 13 or sh.width * sh.height < prs.slide_width * prs.slide_height * 0.8
                for sl in prs.slides for sh in sl.shapes)
     assert build(s, cfg, renderer) == "current"
@@ -229,7 +229,7 @@ def test_explainer_check_finds_a_stale_pptx(repo, renderer):
     build(s, cfg, renderer)
     src = (folder / "explainer.py").read_text()
     other = new(repo, "talk-v2", "explainer")
-    (other / "explainer.py").write_text(src.replace("Walk the three lines in order", "Walk the lines in the order given"))
+    (other / "explainer.py").write_text(src.replace("Follow the batch", "Trace the batch"))
     s2 = resolve(other, load(other))
     build(s2, cfg, renderer)
     s.pptx.write_bytes(s2.pptx.read_bytes())  # right PDF, another deck's notes
