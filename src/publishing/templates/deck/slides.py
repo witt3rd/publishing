@@ -2,7 +2,7 @@
 from publishing.page import Deck
 
 d = Deck(__file__, 'Can we ship by noon?')
-d.title('{kicker}', 'Can we ship by noon?', 'A 9 am start leaves exactly three hours for 100 orders.',
+d.title({kicker}, 'Can we ship by noon?', 'A 9 am start leaves exactly three hours for 100 orders.',
         ['<b>Baseline.</b> The last label goes on as the truck leaves.',
          '<b>Goal.</b> Finish by 11:30 so a delay need not cost us the shipment.',
          '<b>Decision.</b> Lend packing one extra person for a trial.'],

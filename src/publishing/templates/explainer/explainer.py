@@ -6,7 +6,7 @@ from publishing.explainer import Explainer
 source = 'Illustrative shift · 100 orders · one station per step · no overlap or rework'
 title = 'Can we ship by noon?'
 x = Explainer(__file__, title, author='Dispatch team')
-x.title('{kicker}', title, 'At 9 am we have 180 minutes to ship 100 orders.', 'Dispatch team',
+x.title({kicker}, title, 'At 9 am we have 180 minutes to ship 100 orders.', 'Dispatch team',
         src=source, notes='Can we ship by noon? The truck leaves in three hours. Which step would you speed up?')
 x.diagram('The shift', 'Packing takes half the shift', 'diagram.svg',
           src=source, notes='Follow the batch from left to right. Picking takes an hour. Packing takes ninety minutes. Labels take thirty. That leaves no buffer. What if we halve label time?')
