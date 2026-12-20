@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="238" viewBox="0 0 960 238" font-family="Publishing Sans" font-size="26" fill="#243550">
+<path d="M180 85H900 M180 155H900" stroke="#e0e5eb" stroke-width="32"/>
+<path d="M180 85H252 M180 155H756" stroke="#00685f" stroke-width="32"/>
+<path d="M540 48V192" stroke="#a03e18" stroke-width="3" stroke-dasharray="6 5"/>
+<text x="540" y="31" text-anchor="middle" fill="#a03e18">500 ms deadline</text>
+<text x="10" y="94">Existing</text><text x="10" y="164">Proposed</text>
+<text x="269" y="94">100 ms</text><text x="773" y="164">800 ms</text>
+<text x="180" y="225" text-anchor="middle">0</text><text x="900" y="225" text-anchor="middle">1,000 ms</text>
+</svg>

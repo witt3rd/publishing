@@ -82,6 +82,19 @@ time and memory. `html`, `render-html`, `render-md` and `pdf-pages` use it by de
 where no flag turns it off). The container flags it needs (non-root, `ci/seccomp-chromium.json`, `--network none`) and its
 residual risks: [docs/user-content.md](docs/user-content.md). The plain build is for trusted sources.
 
+## Briefs and long-form PDFs
+
+Follow [document direction](docs/document-direction.md) for first-page framing, visual arguments and PDF review. Compare two worked starters using the same fictional checkout data:
+
+```sh
+publishing new release-v1 --format memo
+publishing build release-v1
+publishing new latency-v1 --format document
+publishing build latency-v1
+```
+
+The memo leads with a release decision. The document explains why a passing percentile can hide failures, including a counterexample and code.
+
 ## Conventions
 
 - **Formats.** `deck`: a folder with `slides.py` defining `TITLE` and `S` (page HTML at 1920×1080; the

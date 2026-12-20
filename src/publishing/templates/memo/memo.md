@@ -1,38 +1,33 @@
 ---
-title: The answer, in one line
-subtitle: One sentence that says what this memo is and what it asks of the reader
+title: Hold the checkout rollout
+subtitle: The typical request is just as fast. One in ten now misses the payment deadline.
 kicker: {kicker}
-meta: Prepared for review. Say what was and was not changed, and where the facts come from.
+meta: Decision for the release lead · fictional replay of 100 requests per version
 ---
 
 ::: summary
-### The short version
+### The decision
 
-- **The finding.** Plain English, one idea per line.
-- **The recommendation.** What we propose, and why.
-- **The ask.** The numbered questions at the end.
+Keep the existing version live. The proposed version misses the 500 ms deadline on 10 requests; the existing version misses none. Ask the checkout team to replay those ten cases before another release review.
 :::
 
-## What we found
+## The median hides ten slow requests
 
-Write the body here. Tables, code and one simple diagram are welcome.
+Both versions report a median of 100 ms. Look instead at the 95th request when we sort each run from fastest to slowest.
 
-![**Figure 1.** One simple diagram, with a caption that says what to see in it.](diagram.svg)
+![**Figure 1.** The 95th request crosses the deadline only on the proposed version.](diagram.svg)
 
-| Option | Cost | What it changes |
-|---|---|---|
-| A | low | little |
-| B | higher | more |
+## Which requests changed?
 
-: Source: say where the numbers come from.
+| Replay time | Existing | Proposed |
+|---|---:|---:|
+| 100 ms | 100 | 90 |
+| 800 ms | 0 | 10 |
 
-## Questions
+: Source: invented replay counts. A missed deadline does not establish a lost sale.
 
 ::: q
-### 1. The first question?
-What exactly is being asked.
+### 1. What would justify another trial?
 
-**Recommendation.** What we recommend.
-
-**What the answer changes.** What changes with each answer.
+**Release lead:** authorize a limited trial only after all 100 replay requests finish within 500 ms. Monitor live deadline misses separately; the replay cannot predict their frequency.
 :::
