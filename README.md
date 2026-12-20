@@ -232,7 +232,7 @@ x.statement("The point", "Headline", ["<b>Idea.</b> One per line"], src="Source 
 TITLE, S, NOTES, AUTHOR = x.TITLE, x.S, x.NOTES, x.AUTHOR
 ```
 
-- **Slides.** `title`, `section`, `agenda` (numbered outline cards), `statement`, `quote`, `diagram` (an SVG from the
+- **Slides.** `title`, `section`, `agenda` (numbered outline cards), `statement`, `quote`, [`comparison` for staged bar charts](docs/presentation-direction.md), `diagram` (an SVG from the
   folder, inlined; the figure box is 1760px wide, so draw it with a 1760-wide viewBox; `takeaway=(label, words)` adds the
   dark bar under it and the box then ends 250px up, so keep the drawing under about 530px tall; `callout="words"` adds a tinted one-line band between the figure and the bar, and the figure box ends 64px higher), `cards` (with a lesson
   bar), `story` (what went wrong, why it got through, the rule), `map` (a table with status chips), `heatmap` (cells shaded by value, the row's best outlined), `contrast`
